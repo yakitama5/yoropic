@@ -1,0 +1,57 @@
+skills:
+  - name: "setup_project_foundation"
+    description: "プロジェクトの初期化、依存関係の追加、ディレクトリ構成の作成を行う"
+    context:
+      - "Feature-first architectureを採用する"
+      - "State managementにはflutter_riverpodを使用する"
+    steps:
+      - "pubspec.yamlに以下のパッケージを追加: flutter_riverpod, share_plus, path_provider, google_fonts, gap"
+      - "lib/フォルダ以下を機能単位(features/input, features/receipt)に分割する"
+      - "main.dartを最小限にし、app.dartにMaterialAppの定義を移動する"
+      - "dependency_overridesが必要な場合はpubspec.yamlに追加してバージョン競合を防ぐ"
+
+  - name: "implement_design_system"
+    description: "アプリ全体のテーマ（M3, Pink Accent, Dark Mode）を定義する"
+    context:
+      - "Material Design 3 (useMaterial3: true) を有効化"
+      - "Primary Color: #FFFF4081 (Pink Accent)"
+      - "Dark Modeに対応し、ネオンのように映える配色にする"
+      - "アプリ名は『Yoropic』とする"
+    steps:
+      - "lib/core/theme/app_theme.dartを作成する"
+      - "Google Fonts (例: Mochiy Pop One または Dela Gothic One) を適用するTextThemeを定義する"
+      - "Light/Dark両方のThemeDataを作成し、app.dartに適用する"
+
+  - name: "build_input_screen"
+    description: "テキスト入力画面（Phase 1）を実装する"
+    context:
+      - "リスト形式ではなく、1つの大きなTextFieldを使用する（メモ帳スタイル）"
+      - "入力内容はRiverpodのStateProviderで管理する"
+    steps:
+      - "features/input/presentation/input_screen.dartを作成する"
+      - "画面中央に複数行入力可能なTextFieldを配置する"
+      - "TextFieldの装飾はシンプルにし、入力への集中を阻害しないようにする"
+      - "画面下部に『レシート発行（プレビューへ）』ボタンを配置する"
+
+  - name: "build_receipt_ui"
+    description: "レシート風のプレビュー画面（Phase 2）を実装する"
+    context:
+      - "CustomClipperを使用して、上下がギザギザの紙の形状を描画する"
+      - "画像アセットではなくコードで形状を描画すること（ダークモード対応のため）"
+      - "背景色はピンク、文字色は白または黒（視認性重視）"
+    steps:
+      - "features/receipt/presentation/widgets/receipt_clipper.dartを作成 (ギザギザ描画ロジック)"
+      - "features/receipt/presentation/receipt_card.dartを作成する"
+      - "カード内にヘッダー（YOROPIC MART）、入力テキスト（中央揃え・太字）、バーコード風フッターを配置する"
+      - "ContainerにShadowをつけて浮き上がり感を演出する"
+
+  - name: "implement_image_export"
+    description: "Widgetを画像化してシェアする機能（Phase 3）を実装する"
+    context:
+      - "RepaintBoundaryを使用する"
+      - "高画質（pixelRatio: 3.0以上）で出力する"
+    steps:
+      - "features/receipt/application/capture_service.dartを作成する"
+      - "ReceiptCard全体をRepaintBoundaryでラップする"
+      - "boundary.toImage() -> png変換 -> TemporaryDirectory保存 -> Share.shareXFiles() のフローを実装する"
+      - "プレビュー画面のシェアボタンにこの処理を紐付ける"
