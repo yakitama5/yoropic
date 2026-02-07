@@ -2,114 +2,192 @@
 
 ## はじめに
 
-Yoropic（ヨロピック）は、買い物リストを「ポップなレシート風の発注書」に変換してシェアするモバイルアプリです。テキストチャットで送るだけでは埋もれてしまう「買ってきてほしいもの」を、視認性の高い画像にすることで、買い忘れや未読スルーを防ぎます。
+Yoropic（ヨロピック）は、買い物リストをレシート風の画像に変換してシェアできるFlutterアプリケーションです。ユーザーは買ってきてほしいものを1行ずつ入力し、プレビューボタンを押すだけで、見やすいレシート風の画像が生成され、自動的にシェアダイアログが起動します。
 
 ## 用語集
 
-- **System**: Yoropic アプリケーション
-- **Receipt_Generator**: レシート風画像を生成するコンポーネント
-- **Share_Service**: 画像をシェアするサービス
-- **Input_Manager**: テキスト入力を管理するコンポーネント
-- **UI_Controller**: 画面モードを制御するコンポーネント
-- **Theme_Manager**: テーマとダークモード対応を管理するコンポーネント
-- **Haptic_Manager**: ハプティクスフィードバックを管理するコンポーネント
+- **System**: Yoropicアプリケーション全体
+- **Input_Screen**: テキスト入力画面
+- **Preview_Screen**: レシート画像のプレビュー画面
+- **Receipt_Image**: レシート風にデザインされた画像
+- **Share_Dialog**: システムのシェア機能を呼び出すダイアログ
+- **FAB**: フローティングアクションボタン（画面右下に固定表示されるボタン）
+- **Hint_Text**: 入力画面上部に表示される使い方のヒント
+- **Dark_Mode**: ダークモード（暗い配色のテーマ）
+- **Light_Mode**: ライトモード（明るい配色のテーマ）
+- **Haptic_Feedback**: 触覚フィードバック（振動による操作感）
+- **Slang**: 多言語化パッケージ
+- **Pixel_Ratio**: 画像の解像度倍率
 
 ## 要件
 
-### 要件 1: テキスト入力機能
+### 要件1: 入力画面のUI表示
 
-**ユーザーストーリー:** ユーザーとして、買い物リストを簡単にテキストで入力したい。そうすることで、素早く買い物依頼を作成できる。
+**ユーザーストーリー:** ユーザーとして、買い物リストを簡単に入力できるように、わかりやすいヒントと入力エリアが表示されることを期待します。
 
-#### 受け入れ基準
+#### 受入基準
 
-1. WHEN アプリが起動される THEN THE Input_Manager SHALL テキスト入力エリアにフォーカスを設定する
-2. WHEN ユーザーがテキストを入力する THEN THE Input_Manager SHALL 改行区切りで複数のアイテムを受け入れる
-3. WHEN ユーザーがコピー&ペーストを行う THEN THE Input_Manager SHALL 外部からのテキストを正しく処理する
-4. WHEN テキスト入力エリアが空の状態 THEN THE System SHALL プレビューボタンを無効化する
-5. WHEN テキスト入力エリアに内容がある状態 THEN THE System SHALL プレビューボタンを有効化する
+1. THE System SHALL Input_Screen上部にHint_Textを表示する
+2. THE Hint_Textには「買ってきてほしいものを1行ずつ入力してください」というテキストが含まれる
+3. THE System SHALL Input_Screen中央にテキスト入力エリアを表示する
+4. THE System SHALL Input_Screen右下にFABを表示する
+5. THE FABには画像アイコン（🖼️）が表示される
 
-### 要件 2: レシート風デザイン生成
+### 要件2: テキスト入力機能
 
-**ユーザーストーリー:** ユーザーとして、入力したテキストがポップなレシート風の画像に変換されることを期待する。そうすることで、視認性の高い買い物依頼を作成できる。
+**ユーザーストーリー:** ユーザーとして、買い物リストのアイテムを自由に入力・編集できることを期待します。
 
-#### 受け入れ基準
+#### 受入基準
 
-1. WHEN ユーザーがプレビューボタンを押す THEN THE Receipt_Generator SHALL 入力テキストをレシート風デザインに変換する
-2. WHEN レシートが生成される THEN THE Receipt_Generator SHALL ヘッダーにアプリロゴと日時を表示する
-3. WHEN レシートが生成される THEN THE Receipt_Generator SHALL ボディに入力されたアイテムを中央揃えで表示する
-4. WHEN レシートが生成される THEN THE Receipt_Generator SHALL フッターにバーコードと合計点数を表示する
-5. WHEN レシートが生成される THEN THE Receipt_Generator SHALL 上下にギザギザの形状を適用する
-6. WHEN レシートが生成される THEN THE Receipt_Generator SHALL ピンク色（#FFFF4081）を基調とした配色を使用する
+1. WHEN ユーザーがテキスト入力エリアをタップしたとき、THEN THE System SHALLキーボードを表示する
+2. WHEN ユーザーがテキストを入力したとき、THEN THE System SHALL入力内容をリアルタイムで表示する
+3. THE System SHALL複数行のテキスト入力をサポートする
+4. THE System SHALL入力されたテキストを改行で区切って個別のアイテムとして認識する
+5. WHEN ユーザーがテキストを編集したとき、THEN THE System SHALL変更内容を即座に反映する
 
-### 要件 3: 画面モード切り替え
+### 要件3: プレビューボタンの動作
 
-**ユーザーストーリー:** ユーザーとして、入力モードとプレビューモードを直感的に切り替えたい。そうすることで、スムーズな操作体験を得られる。
+**ユーザーストーリー:** ユーザーとして、プレビューボタンを押すだけで、レシート画像の生成とシェアが同時に行われることを期待します。
 
-#### 受け入れ基準
+#### 受入基準
 
-1. WHEN アプリが起動される THEN THE UI_Controller SHALL 入力モードを初期状態として設定する
-2. WHEN プレビューボタンが押される THEN THE UI_Controller SHALL プレビューモードに切り替える
-3. WHEN プレビューモードに切り替わる THEN THE UI_Controller SHALL キーボードを閉じて入力エリアを非表示にする
-4. WHEN 修正ボタンが押される THEN THE UI_Controller SHALL 入力モードに戻る
-5. WHEN 入力モードに戻る THEN THE UI_Controller SHALL テキスト入力エリアを再表示してフォーカスを設定する
+1. WHEN ユーザーがFABをタップしたとき、THEN THE System SHALL Haptic_Feedbackを実行する
+2. WHEN ユーザーがFABをタップしたとき、THEN THE System SHALL Receipt_Imageを生成する
+3. WHEN Receipt_Imageの生成が完了したとき、THEN THE System SHALL Preview_Screenに遷移する
+4. WHEN Preview_Screenが表示されたとき、THEN THE System SHALL自動的にShare_Dialogを起動する
+5. IF テキスト入力エリアが空の場合、THEN THE System SHALLエラーメッセージを表示し、Receipt_Image生成を実行しない
 
-### 要件 4: 画像生成とシェア機能
+### 要件4: レシート風デザインの生成
 
-**ユーザーストーリー:** ユーザーとして、作成したレシート風画像を他のアプリにシェアしたい。そうすることで、家族やパートナーに買い物依頼を送信できる。
+**ユーザーストーリー:** ユーザーとして、見やすく魅力的なレシート風の画像が生成されることを期待します。
 
-#### 受け入れ基準
+#### 受入基準
 
-1. WHEN シェアボタンが押される THEN THE Share_Service SHALL レシートWidgetを高画質PNG画像に変換する
-2. WHEN 画像変換が完了する THEN THE Share_Service SHALL OS標準のシェアシートを起動する
-3. WHEN 画像が生成される THEN THE Share_Service SHALL pixelRatio 3.0以上で高画質を保証する
-4. WHEN 画像変換に失敗する THEN THE Share_Service SHALL エラーメッセージを表示して元の画面を維持する
-5. WHEN シェアがキャンセルされる THEN THE Share_Service SHALL プレビューモードを維持する
+1. THE Receipt_Image SHALLピンク色（#FFFF4081）を基調とする
+2. THE Receipt_Image SHALL上下にギザギザ形状を持つ
+3. THE Receipt_Image SHALLヘッダーセクションにアプリロゴと日時を表示する
+4. THE Receipt_Image SHALLボディセクションに入力されたアイテムを中央揃えで表示する
+5. THE Receipt_Image SHALLフッターセクションにバーコードと合計点数を表示する
+6. THE Receipt_Image SHALL太く見やすいフォントを使用する
+7. THE Receipt_Image SHALL十分な行間を確保する
+8. THE Receipt_Image SHALL高いコントラストを維持する
+9. THE System SHALL Pixel_Ratio 3.0以上で高画質な画像を生成する
 
-### 要件 5: ダークモード対応
+### 要件5: レシートのスクロール機能
 
-**ユーザーストーリー:** ユーザーとして、システムのダークモード設定に応じてアプリの外観が変化することを期待する。そうすることで、一貫したユーザー体験を得られる。
+**ユーザーストーリー:** ユーザーとして、長い買い物リストでも全体を確認できるように、スクロール可能なプレビュー画面を期待します。
 
-#### 受け入れ基準
+#### 受入基準
 
-1. WHEN システムがダークモードに設定されている THEN THE Theme_Manager SHALL ダークテーマを適用する
-2. WHEN ダークモードが適用される THEN THE Theme_Manager SHALL 背景色を黒系に変更する
-3. WHEN ダークモードが適用される THEN THE Theme_Manager SHALL ピンク色をネオンサインのように映える色調に調整する
-4. WHEN ライトモードが適用される THEN THE Theme_Manager SHALL 明るい背景色とピンク色の標準配色を使用する
-5. WHEN テーマが変更される THEN THE Theme_Manager SHALL レシート画像の配色も対応するテーマに更新する
+1. THE Preview_Screen SHALL Receipt_Imageを画面いっぱいに表示する
+2. WHEN Receipt_Imageが画面の高さを超える場合、THEN THE System SHALLスクロール機能を有効にする
+3. WHEN ユーザーが画面をスワイプしたとき、THEN THE System SHALL Receipt_Image全体をスクロール表示する
+4. THE System SHALLスクロール位置を滑らかに移動させる
 
-### 要件 6: テキスト処理とレイアウト
+### 要件6: プレビュー画面のボタン配置
 
-**ユーザーストーリー:** ユーザーとして、長い商品名や大量のアイテムを入力してもレイアウトが崩れないことを期待する。そうすることで、どんな買い物リストでも美しく表示できる。
+**ユーザーストーリー:** ユーザーとして、プレビュー画面で「シェアする」と「修正する」の操作を簡単に行えることを期待します。
 
-#### 受け入れ基準
+#### 受入基準
 
-1. WHEN 長いアイテム名が入力される THEN THE Receipt_Generator SHALL 適切に改行または文字サイズを調整する
-2. WHEN 大量のアイテムが入力される THEN THE Receipt_Generator SHALL レシートの高さを動的に調整する
-3. WHEN 空行が含まれる入力がある THEN THE Receipt_Generator SHALL 空行を無視して処理する
-4. WHEN 特殊文字が含まれる入力がある THEN THE Receipt_Generator SHALL 特殊文字を正しく表示する
-5. WHEN 日本語と英語が混在する入力がある THEN THE Receipt_Generator SHALL 適切なフォントで両方を表示する
+1. THE Preview_Screen SHALL「シェアする」ボタンと「修正する」ボタンを表示する
+2. THE System SHALLボタンをStackウィジェットを使用してReceipt_Imageの上に重ねて表示する
+3. THE System SHALLボタンを画面下部に横並びで配置する
+4. THE System SHALLボタンの背景を半透明にする
+5. WHEN ユーザーが「シェアする」ボタンをタップしたとき、THEN THE System SHALL Share_Dialogを起動する
+6. WHEN ユーザーが「修正する」ボタンをタップしたとき、THEN THE System SHALL Input_Screenに戻る
 
-### 要件 7: ハプティクスフィードバック
+### 要件7: 画像シェア機能
 
-**ユーザーストーリー:** ユーザーとして、操作に対する触覚的なフィードバックを感じたい。そうすることで、より楽しく直感的なアプリ体験を得られる。
+**ユーザーストーリー:** ユーザーとして、生成されたレシート画像を他のアプリやサービスに簡単にシェアできることを期待します。
 
-#### 受け入れ基準
+#### 受入基準
 
-1. WHEN プレビューボタンが押される THEN THE System SHALL 軽いハプティクス（Light Impact）を発生させる
-2. WHEN シェアボタンが押される THEN THE System SHALL 中程度のハプティクス（Medium Impact）を発生させる
-3. WHEN 修正ボタンが押される THEN THE System SHALL 軽いハプティクス（Light Impact）を発生させる
-4. WHEN レシート生成が完了する THEN THE System SHALL 成功を示すハプティクス（Success Notification）を発生させる
-5. WHEN エラーが発生する THEN THE System SHALL エラーを示すハプティクス（Error Notification）を発生させる
-6. WHEN ハプティクス機能が利用できない端末 THEN THE System SHALL 正常に動作を継続する
+1. WHEN Share_Dialogが起動されたとき、THEN THE System SHALLシステムのシェア機能を呼び出す
+2. THE System SHALL Receipt_Imageを画像ファイルとして共有可能にする
+3. THE System SHALLシェア可能なアプリのリストを表示する
+4. WHEN ユーザーがシェア先を選択したとき、THEN THE System SHALL選択されたアプリにReceipt_Imageを送信する
+5. IF シェアが失敗した場合、THEN THE System SHALLエラーメッセージを表示する
 
-### 要件 8: パフォーマンスと安定性
+### 要件8: ダークモード対応
 
-**ユーザーストーリー:** ユーザーとして、アプリが高速で安定して動作することを期待する。そうすることで、ストレスなく買い物依頼を作成できる。
+**ユーザーストーリー:** ユーザーとして、システムのテーマ設定に応じて、ライトモードとダークモードが自動的に切り替わることを期待します。
 
-#### 受け入れ基準
+#### 受入基準
 
-1. WHEN アプリが起動される THEN THE System SHALL 3秒以内に入力可能状態になる
-2. WHEN プレビューが生成される THEN THE System SHALL 2秒以内にレシート画像を表示する
-3. WHEN 画像変換が実行される THEN THE System SHALL 5秒以内にシェアシートを表示する
-4. WHEN メモリ不足が発生する THEN THE System SHALL 適切にエラーハンドリングを行い、アプリクラッシュを防ぐ
-5. WHEN ネットワーク接続がない状態 THEN THE System SHALL オフラインでも基本機能を提供する
+1. THE System SHALLシステムのテーマ設定を検出する
+2. WHEN システムがLight_Modeの場合、THEN THE System SHALLライトテーマを適用する
+3. WHEN システムがDark_Modeの場合、THEN THE System SHALLダークテーマを適用する
+4. THE System SHALL Material Design 3のテーマシステムを使用する
+5. WHEN システムのテーマ設定が変更されたとき、THEN THE System SHALLリアルタイムでテーマを切り替える
+6. THE Receipt_Image SHALLテーマに関係なく一貫したデザインを維持する
+
+### 要件9: テキスト処理とレイアウト
+
+**ユーザーストーリー:** ユーザーとして、入力したテキストが適切に処理され、レシート上で読みやすく表示されることを期待します。
+
+#### 受入基準
+
+1. THE System SHALL入力テキストを改行文字で分割する
+2. THE System SHALL空行を除外する
+3. THE System SHALL各アイテムの前後の空白を削除する
+4. THE System SHALL各アイテムをReceipt_Imageのボディセクションに配置する
+5. THE System SHALLアイテムを中央揃えで表示する
+6. THE System SHALLアイテム間に適切な間隔を設ける
+7. IF アイテムが長すぎる場合、THEN THE System SHALLテキストを適切に折り返す
+
+### 要件10: ハプティクスフィードバック
+
+**ユーザーストーリー:** ユーザーとして、ボタンをタップしたときに触覚フィードバックを感じることで、操作が受け付けられたことを確認できることを期待します。
+
+#### 受入基準
+
+1. THE System SHALL flutter_vibrateパッケージを使用する
+2. WHEN ユーザーがFABをタップしたとき、THEN THE System SHALL軽い振動フィードバックを実行する
+3. WHEN ユーザーが「シェアする」ボタンをタップしたとき、THEN THE System SHALL軽い振動フィードバックを実行する
+4. WHEN ユーザーが「修正する」ボタンをタップしたとき、THEN THE System SHALL軽い振動フィードバックを実行する
+5. IF デバイスが振動をサポートしていない場合、THEN THE System SHALLエラーを発生させずに処理を続行する
+
+### 要件11: 多言語化対応
+
+**ユーザーストーリー:** ユーザーとして、自分のシステム言語設定に応じて、アプリが日本語または英語で表示されることを期待します。
+
+#### 受入基準
+
+1. THE System SHALL slangパッケージとslang_flutterパッケージを使用する
+2. THE System SHALLデフォルト言語として日本語をサポートする
+3. THE System SHALL英語をサポートする
+4. THE System SHALLシステムの言語設定を検出する
+5. WHEN システム言語が日本語の場合、THEN THE System SHALLすべてのUIテキストを日本語で表示する
+6. WHEN システム言語が英語の場合、THEN THE System SHALLすべてのUIテキストを英語で表示する
+7. WHEN システム言語が日本語でも英語でもない場合、THEN THE System SHALLデフォルトで日本語を使用する
+8. THE System SHALLすべてのユーザー向けメッセージを多言語化する
+9. THE System SHALLエラーメッセージを多言語化する
+10. THE System SHALL Hint_Textを多言語化する
+
+### 要件12: パフォーマンスと安定性
+
+**ユーザーストーリー:** ユーザーとして、アプリが高速に動作し、クラッシュせずに安定して動作することを期待します。
+
+#### 受入基準
+
+1. WHEN ユーザーがFABをタップしたとき、THEN THE System SHALL 2秒以内にReceipt_Imageを生成する
+2. WHEN Receipt_Imageを生成する際、THEN THE System SHALLメモリ使用量を適切に管理する
+3. IF 画像生成中にエラーが発生した場合、THEN THE System SHALLエラーメッセージを表示し、Input_Screenに留まる
+4. THE System SHALLアプリの起動時間を3秒以内に抑える
+5. THE System SHALL画面遷移を滑らかに実行する
+6. THE System SHALLメモリリークを発生させない
+7. WHEN 長時間使用された場合でも、THEN THE System SHALLパフォーマンスを維持する
+
+### 要件13: エラーハンドリング
+
+**ユーザーストーリー:** ユーザーとして、エラーが発生した場合に、わかりやすいメッセージが表示され、適切に対処できることを期待します。
+
+#### 受入基準
+
+1. IF テキスト入力エリアが空の状態でFABがタップされた場合、THEN THE System SHALL「アイテムを入力してください」というエラーメッセージを表示する
+2. IF 画像生成に失敗した場合、THEN THE System SHALL「画像の生成に失敗しました」というエラーメッセージを表示する
+3. IF シェア機能の呼び出しに失敗した場合、THEN THE System SHALL「シェアに失敗しました」というエラーメッセージを表示する
+4. THE System SHALLすべてのエラーメッセージを多言語化する
+5. THE System SHALLエラーメッセージを3秒間表示した後、自動的に非表示にする
+6. WHEN エラーが発生したとき、THEN THE System SHALLアプリをクラッシュさせない
